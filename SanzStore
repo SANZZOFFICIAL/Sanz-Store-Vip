@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>SANZZ STORE VIP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--neon:#22d3ee;
+--neon2:#3b82f6;
+--gold:gold;
+}
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Orbitron;
+background:radial-gradient(circle at top,#0f172a,#020617);
+color:#22d3ee;
+}
+
+.title{
+text-align:center;
+margin:35px 0;
+font-size:2.2rem;
+letter-spacing:4px;
+text-shadow:0 0 15px var(--neon);
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:25px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:30px;
+}
+
+.card{
+background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.01));
+border-radius:22px;
+padding:28px 20px;
+border:1px solid rgba(34,211,238,.4);
+box-shadow:0 0 35px rgba(34,211,238,.35);
+display:flex;
+flex-direction:column;
+align-items:center;
+text-align:center;
+transition:.4s ease;
+}
+.card:hover{
+transform:translateY(-10px) scale(1.03);
+box-shadow:0 0 55px rgba(34,211,238,.7);
+}
+
+/* CARD IKLAN */
+.ad-card{
+padding:0;
+overflow:hidden;
+}
+.ad-card video{
+width:100%;
+display:block;
+border-radius:22px;
+}
+
+/* KONTROL IKLAN */
+.ad-controls{
+width:100%;
+padding:10px;
+background:rgba(0,0,0,.4);
+}
+.ad-controls input{
+width:100%;
+}
+
+.price{
+font-size:1.4rem;
+font-weight:700;
+color:var(--gold);
+margin-bottom:18px;
+}
+
+button,input,select{
+width:100%;
+padding:13px;
+margin-top:10px;
+border:none;
+border-radius:16px;
+font-family:Orbitron;
+}
+
+button{
+background:linear-gradient(135deg,var(--neon2),var(--neon));
+font-weight:700;
+cursor:pointer;
+}
+button:hover{transform:scale(1.05)}
+.cancel{background:#7f1d1d;color:#fff}
+
+.popup{
+position:fixed;
+inset:0;
+background:rgba(2,6,23,.95);
+display:none;
+justify-content:center;
+align-items:center;
+z-index:9999;
+}
+
+.popup-card{
+background:#020617;
+padding:28px;
+border-radius:22px;
+width:90%;
+max-width:400px;
+border:1px solid rgba(34,211,238,.6);
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="title">⚡SANZ STORE🛒</div>
+<div class="container" id="produk"></div>
+
+<div class="popup" id="popup">
+<div class="popup-card">
+<h3>DATA PELANGGAN</h3>
+
+<input id="nama" placeholder="Nama Pelanggan">
+<input id="nomor" placeholder="Nomor WhatsApp (62xxxxxxxxxxxx)" type="tel" maxlength="14">
+
+<select id="role" style="display:none">
+<option value="">Pilih Role</option>
+<option value="Member|20000">MEMBER - Rp 20.000</option>
+<option value="Reseller|35000">RESELLER - Rp 35.000</option>
+<option value="Owner|50000">OWNER - Rp 50.000</option>
+</select>
+
+<div class="price" id="hargaPopup"></div>
+<button id="chat">BAYAR KE ADMIN</button>
+<button class="cancel" id="batal">BATAL</button>
+</div>
+</div>
+
+<script>
+const adminWA="6281351304529";
+
+const items=[
+{nama:"APK BUG DARK SATORU V3",harga:"PILIH ROLE"},
+{nama:"APK BUG NO SENDER",harga:"Rp 20.000"},
+{nama:"JASA BUAT BASE",harga:"Rp 50.000"},
+{nama:"JASA UBAH WEB KE APK",harga:"Rp 75.000"},
+];
+
+const ads=[
+"https://files.catbox.moe/3kv7yj.mp4",
+"https://files.catbox.moe/um1ukr.mp4"
+];
+
+const container=document.getElementById("produk");
+const popup=document.getElementById("popup");
+const role=document.getElementById("role");
+const hargaPopup=document.getElementById("hargaPopup");
+const nama=document.getElementById("nama");
+const nomor=document.getElementById("nomor");
+
+let selected=null;
+let roleText="";
+let hargaFinal="";
+let adIndex=0;
+
+function getWaktu(){
+return new Date().toLocaleString("id-ID");
+}
+
+/* RENDER */
+items.forEach((i,idx)=>{
+
+if(i.nama==="APK BUG DARK SATORU V3"){
+container.innerHTML+=`
+<div class="card ad-card">
+<video id="adVideo" autoplay playsinline></video>
+<div class="ad-controls">
+<input type="range" id="volumeCtrl" min="0" max="1" step="0.01" value="1">
+</div>
+</div>`;
+}
+
+container.innerHTML+=`
+<div class="card">
+<h3>${i.nama}</h3>
+<div class="price">${i.harga}</div>
+<button data-i="${idx}">BELI SEKARANG</button>
+</div>`;
+});
+
+/* VIDEO IKLAN + JEDA + VOLUME */
+setTimeout(()=>{
+const v=document.getElementById("adVideo");
+const vol=document.getElementById("volumeCtrl");
+if(!v) return;
+
+const DELAY=2000;
+
+v.src=ads[adIndex];
+v.muted=false;
+v.volume=1;
+v.play();
+
+if(vol){
+vol.addEventListener("input",()=>{
+v.volume=vol.value;
+});
+}
+
+v.onended=()=>{
+setTimeout(()=>{
+adIndex=(adIndex+1)%ads.length;
+v.src=ads[adIndex];
+v.play();
+},DELAY);
+};
+},300);
+
+/* OPEN POPUP */
+container.onclick=e=>{
+if(e.target.tagName==="BUTTON"){
+selected=items[e.target.dataset.i];
+popup.style.display="flex";
+hargaPopup.innerText=selected.harga;
+role.style.display=selected.nama.includes("DARK SATORU")?"block":"none";
+}
+};
+
+/* ROLE */
+role.onchange=()=>{
+const d=role.value.split("|");
+roleText=d[0];
+hargaFinal="Rp "+Number(d[1]).toLocaleString("id-ID");
+hargaPopup.innerText=hargaFinal;
+};
+
+/* BILL PEMESANAN */
+document.getElementById("chat").onclick=()=>{
+if(!selected) return alert("Pilih item dulu!");
+if(!nama.value||!nomor.value) return alert("Lengkapi data");
+if(!nomor.value.startsWith("62")) return alert("Nomor wajib diawali 62");
+if(nomor.value.length!==13) return alert("Nomor harus 13 digit");
+if(selected.nama.includes("DARK SATORU")&&!role.value) return alert("Pilih role dulu!");
+
+const bill=`*_⚡ SANZZ STORE VIP 🛒_*
+
+*_HALO ADMIN SAYA INGIN MEMBELI ITEM/JASA INI_*
+
+*🧾 BILL PEMBELIAN*
+
+👤 Nama : ${nama.value}
+📞 Nomor : ${nomor.value}
+📦 Item  : ${selected.nama}
+🎭 Role : ${roleText||"-"}
+💸 Harga : ${hargaFinal||selected.harga}
+🕓 Waktu : ${getWaktu()}
+
+Credits: By SANZZ`;
+
+window.location.href=`https://wa.me/${adminWA}?text=${encodeURIComponent(bill)}`;
+};
+
+document.getElementById("batal").onclick=()=>{
+popup.style.display="none";
+};
+</script>
+
+</body>
+</html>
